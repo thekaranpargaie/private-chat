@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "dv5/w2HFOqE=",
+  "success": true,
+  "projectFilePath": "D:\\Projects - Personal\\private-chat\\src\\server\\PrivateChat.Server.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\karan.pargaien\\.nuget\\packages\\microsoft.aspnetcore.openapi\\8.0.0\\microsoft.aspnetcore.openapi.8.0.0.nupkg.sha512",
+    "C:\\Users\\karan.pargaien\\.nuget\\packages\\microsoft.openapi\\1.4.3\\microsoft.openapi.1.4.3.nupkg.sha512"
+  ],
+  "logs": []
+}

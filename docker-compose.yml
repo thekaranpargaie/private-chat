@@ -1,0 +1,35 @@
+services:
+  # ── ASP.NET Core signaling server ──────────────────────────────────────────
+  server:
+    build:
+      context: ./src/server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: "http://+:5000"
+    expose:
+      - "5000"          # internal only — nginx proxies to it
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ── React frontend (nginx) ──────────────────────────────────────────────────
+  client:
+    build:
+      context: ./src/client
+      dockerfile: Dockerfile
+      args:
+        # Optional: pass TURN credentials at build time
+        VITE_TURN_URL: ${VITE_TURN_URL:-}
+        VITE_TURN_USERNAME: ${VITE_TURN_USERNAME:-}
+        VITE_TURN_CREDENTIAL: ${VITE_TURN_CREDENTIAL:-}
+    restart: unless-stopped
+    ports:
+      - "80:80"         # public HTTP
+    depends_on:
+      server:
+        condition: service_healthy
