@@ -1,9 +1,10 @@
 interface IncomingCallModalProps {
-  onAccept: () => Promise<void>;
+  onAccept: () => void;
   onDecline: () => void;
+  peerAlias?: string;
 }
 
-export default function IncomingCallModal({ onAccept, onDecline }: IncomingCallModalProps) {
+export default function IncomingCallModal({ onAccept, onDecline, peerAlias }: IncomingCallModalProps) {
   async function handleAccept() {
     await onAccept();
   }
@@ -13,11 +14,11 @@ export default function IncomingCallModal({ onAccept, onDecline }: IncomingCallM
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-      <div className="bg-surface-800 rounded-2xl p-6 w-80 shadow-2xl text-center space-y-4">
-        <div className="w-14 h-14 bg-green-500/10 rounded-full flex items-center justify-center mx-auto animate-pulse">
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 animate-fadeIn">
+      <div className="glass-md rounded-2xl p-6 w-80 shadow-2xl text-center space-y-4">
+        <div className="w-14 h-14 bg-secure-500/10 rounded-full flex items-center justify-center mx-auto animate-ringPulse">
           <svg
-            className="w-7 h-7 text-green-400"
+            className="w-7 h-7 text-secure-400"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -30,19 +31,24 @@ export default function IncomingCallModal({ onAccept, onDecline }: IncomingCallM
             />
           </svg>
         </div>
-        <h2 className="text-lg font-semibold text-white">Incoming Call</h2>
-        <p className="text-sm text-gray-400">Your peer wants to start a call.</p>
+        <div>
+          <h2 className="text-heading font-semibold text-white">Incoming Call</h2>
+          {peerAlias && (
+            <p className="text-caption text-brand-400 mt-0.5 font-medium">{peerAlias}</p>
+          )}
+        </div>
+        <p className="text-caption text-gray-400">Your peer wants to start a call.</p>
 
         <div className="flex gap-3">
           <button
             onClick={handleDecline}
-            className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-medium transition-colors"
+            className="flex-1 py-2 rounded-xl bg-danger-500 hover:bg-danger-400 text-white font-medium text-caption transition-colors"
           >
             Decline
           </button>
           <button
             onClick={handleAccept}
-            className="flex-1 py-2 rounded-xl bg-green-600 hover:bg-green-500 text-white font-medium transition-colors"
+            className="flex-1 py-2 rounded-xl bg-secure-500 hover:bg-secure-400 text-white font-medium text-caption transition-colors"
           >
             Accept
           </button>

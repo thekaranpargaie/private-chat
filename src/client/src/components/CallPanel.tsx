@@ -24,15 +24,16 @@ export default function CallPanel({ localStream, remoteStream, callState }: Prop
   }, [remoteStream]);
 
   return (
-    <div className="w-80 bg-surface-800 border-l border-surface-600 flex flex-col">
-      <div className="px-4 py-3 border-b border-surface-600">
-        <p className="text-sm font-medium text-gray-300">
+    <div className="w-80 glass border-l border-white/[0.06] flex flex-col">
+      <div className="px-4 py-3 border-b border-white/[0.06]">
+        <p className="text-caption font-medium text-gray-300 flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-secure-500 animate-pulseSecure" />
           {callState === CallState.Active ? 'Call active' : 'Connecting…'}
         </p>
       </div>
 
       {/* Remote video */}
-      <div className="flex-1 bg-surface-900 relative flex items-center justify-center">
+      <div className="flex-1 bg-slate-900 relative flex items-center justify-center">
         {remoteStream ? (
           <video
             ref={remoteVideoRef}
@@ -41,14 +42,14 @@ export default function CallPanel({ localStream, remoteStream, callState }: Prop
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="text-gray-600 text-sm text-center px-4">
+          <div className="text-gray-600 text-caption text-center px-4">
             <p>Waiting for peer's video…</p>
           </div>
         )}
 
         {/* Local video PiP */}
         {localStream && (
-          <div className="absolute bottom-3 right-3 w-24 h-18 rounded-lg overflow-hidden border border-surface-600 shadow-lg bg-surface-900">
+          <div className="absolute bottom-3 right-3 w-24 h-18 rounded-lg overflow-hidden border border-slate-700/50 shadow-lg bg-slate-900">
             <video
               ref={localVideoRef}
               autoPlay

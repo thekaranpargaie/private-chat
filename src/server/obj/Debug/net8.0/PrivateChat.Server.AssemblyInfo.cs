@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PrivateChat.Server")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f31b96f3f0462908475ffbd699bdba50e6a9c3be")]
 [assembly: System.Reflection.AssemblyProductAttribute("PrivateChat.Server")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PrivateChat.Server")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
