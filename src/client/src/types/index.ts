@@ -36,6 +36,8 @@ export enum SignalingMessageType {
   PEER_LEFT = 'peer_left',
   ROOM_DESTROYED = 'room_destroyed',
   ERROR = 'error',
+  CALL_DECLINE = 'call_decline',
+  CALL_HANGUP = 'call_hangup',
 }
 
 export interface SignalingMessage {

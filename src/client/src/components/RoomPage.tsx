@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useRoom } from '../hooks/useRoom.ts';
 import { useCall } from '../hooks/useCall.ts';
 import { useChatStore } from '../store/useChatStore.ts';
+import { useSoundFX } from '../hooks/useSoundFX.ts';
 import ChatPanel from './ChatPanel.tsx';
 import CallPanel from './CallPanel.tsx';
 import IncomingCallModal from './IncomingCallModal.tsx';
@@ -22,13 +23,52 @@ export default function RoomPage() {
 
   const { sendMessage, startCall, endCall, acceptCall, declineCall } = useRoom(roomId ?? '');
   const { callState, localStream, remoteStream, initiateCall, hangUp } = useCall(startCall, endCall);
-  const { isConnected, participants, setRoomId } = useChatStore();
+  const { isConnected, participants, setRoomId, messages, peerId } = useChatStore();
   const [showLeaveModal, setShowLeaveModal] = useState(false);
+
+  const { playRingtone, stopRingtone, playMessagePing, playCallConnected, playCallEnded } =
+    useSoundFX();
+  const prevCallState = useRef<CallState>(CallState.Idle);
+  const prevMessageCount = useRef(0);
 
   useEffect(() => {
     setRoomId(roomId ?? null);
     return () => setRoomId(null);
   }, [roomId, setRoomId]);
+
+  // Ringtone for incoming calls
+  useEffect(() => {
+    if (callState === CallState.Incoming) {
+      playRingtone();
+    } else {
+      stopRingtone();
+    }
+  }, [callState, playRingtone, stopRingtone]);
+
+  // Call connected / ended sounds
+  useEffect(() => {
+    const prev = prevCallState.current;
+    prevCallState.current = callState;
+    if (
+      (prev === CallState.Outgoing || prev === CallState.Incoming) &&
+      callState === CallState.Active
+    ) {
+      playCallConnected();
+    } else if (prev !== CallState.Idle && callState === CallState.Idle) {
+      playCallEnded();
+    }
+  }, [callState, playCallConnected, playCallEnded]);
+
+  // Message ping for received messages
+  useEffect(() => {
+    if (messages.length > prevMessageCount.current && prevMessageCount.current > 0) {
+      const lastMsg = messages[messages.length - 1];
+      if (lastMsg.senderId !== peerId) {
+        playMessagePing();
+      }
+    }
+    prevMessageCount.current = messages.length;
+  }, [messages, peerId, playMessagePing]);
 
   if (!roomId) return null;
 
@@ -75,18 +115,6 @@ export default function RoomPage() {
             </>
           )}
 
-          {callState !== CallState.Idle && (
-            <button
-              onClick={hangUp}
-              className="px-3 py-1.5 rounded-lg bg-danger-500 hover:bg-danger-400 text-white text-caption font-semibold transition-colors flex items-center gap-1.5"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-              End Call
-            </button>
-          )}
-
           {/* Leave session */}
           <button
             onClick={() => setShowLeaveModal(true)}
@@ -103,15 +131,17 @@ export default function RoomPage() {
       {/* Main area */}
       <div className="flex-1 flex overflow-hidden">
         <ChatPanel roomId={roomId} onSendMessage={sendMessage} />
-
-        {(callState === CallState.Active || callState === CallState.Outgoing) && (
-          <CallPanel
-            localStream={localStream}
-            remoteStream={remoteStream}
-            callState={callState}
-          />
-        )}
       </div>
+
+      {(callState === CallState.Active || callState === CallState.Outgoing) && (
+        <CallPanel
+          localStream={localStream}
+          remoteStream={remoteStream}
+          callState={callState}
+          onHangUp={hangUp}
+          isVideoCall={!!(localStream && localStream.getVideoTracks().length > 0)}
+        />
+      )}
 
       {callState === CallState.Incoming && (
         <IncomingCallModal

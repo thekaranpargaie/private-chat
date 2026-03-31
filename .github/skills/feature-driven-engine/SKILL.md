@@ -16,7 +16,7 @@ Agentic workflow skill for Scrum teams adopting feature-driven development. The 
 | **Strategist** (Thinking) | Define feature scope, user value, acceptance criteria | `docs/features/[feature-name]/requirements.md` | User stories, acceptance criteria, Definition of Done, edge cases |
 | **Architect** (Designing) | Create technical specifications and system design | `docs/features/[feature-name]/design-spec.md` | Mermaid diagrams, API contracts, schema changes, sequence flows |
 | **Engineer** (Developing) | Implement the solution in code | `src/` + `docs/features/[feature-name]/implementation-notes.md` | Working code, technical hurdles, logic flow explanation |
-| **Auditor** (Verifying) | Validate requirements, code quality, and test coverage | `docs/features/[feature-name]/verification-results.md` | Test coverage, performance benchmarks, Pass/Fail sign-off |
+| **Auditor** (Verifying) | Validate requirements, code quality, test coverage, and documentation completeness | `docs/features/[feature-name]/verification-results.md` | Test coverage, performance benchmarks, documentation audit, Pass/Fail sign-off |
 
 **Lead Orchestrator** (You) | Coordinate sub-agent handoffs, track dependencies, ensure documentation protocol compliance | `docs/features/[feature-name]/` (all files) | Sprint planning, risk mitigation, progress tracking
 
@@ -66,16 +66,22 @@ Sub-agent: Engineer (Developing)
 
 ### Phase 4: **Auditor** → Verification & Sign-Off
 Sub-agent: Auditor (Verifying)
-- **Input**: Implementation code + all prior docs
+- **Input**: Implementation code + all prior docs (requirements.md, design-spec.md, implementation-notes.md)
 - **Output File**: `docs/features/[feature-name]/verification-results.md`
 - **Content delivered**:
-  - Test coverage report (unit/integration/e2e)
-  - Performance benchmarks vs. targets
-  - Requirements traceability matrix
-  - Known issues & workarounds
-  - Pass/Fail sign-off
+  - **Code Quality** — TypeScript errors, linting issues, code review against design
+  - **Test Coverage Report** — Unit/integration/e2e test results, coverage %, pass rates
+  - **Performance Benchmarks** — Measured against targets from requirements
+  - **Requirements Traceability Matrix** — Each user story mapped to implementation evidence + test case
+  - **Documentation Verification** — Audit that all four output files exist, are complete, and follow protocol:
+    - `requirements.md` has all user stories, acceptance criteria, edge cases, Definition of Done
+    - `design-spec.md` has Mermaid diagrams, API contracts, system design decisions
+    - `implementation-notes.md` documents code structure, technical hurdles, logic flows, refactoring decisions
+    - `verification-results.md` (this file) has test coverage + traceability + sign-off
+  - **Known Issues & Workarounds** — Any deviations from design, future work items
+  - **Pass/Fail Sign-Off** — Auditor recommendation: APPROVED or CONDITIONAL (with exceptions)
 
-**Orchestrator Action**: Review verification results. Gate feature for release. Document any sign-off exceptions.
+**Orchestrator Action**: Review verification results including documentation audit. Gate feature for release. Document any sign-off exceptions. Ensure all four files are in `docs/features/[feature-name]/` before deployment.
 
 ## Repository Structure Protocol
 

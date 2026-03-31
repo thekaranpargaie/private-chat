@@ -529,6 +529,10 @@ Open `http://localhost:5173` in your browser.
 - ✅ **Two storage modes** — Ephemeral (RAM) or Temporary (IndexedDB, 24h)
 - ✅ **Peer-to-peer messaging** — Text via WebRTC DataChannel
 - ✅ **Audio & video calls** — Optional, WebRTC MediaStreams
+- ✅ **Fullscreen call overlay** — Immersive call experience, full use of screen space
+- ✅ **Picture-in-Picture (PiP) mode** — Minimize call to floating widget, chat while calling
+- ✅ **In-call controls** — Mute audio, toggle camera, end call without leaving UI
+- ✅ **Call sound effects** — Ringtone, call connected chime, call ended tone, message ping (Web Audio API)
 - ✅ **Room auto-destruction** — On last user leave or 30-min inactivity
 - ✅ **Message auto-expiry** — 24-hour TTL, automatic cleanup
 - ✅ **Copy-to-clipboard invite link** — One-click sharing
@@ -581,7 +585,8 @@ Open `http://localhost:5173` in your browser.
 
 2. **TURN Server Required for Calls** — If both of you are behind restrictive firewalls, audio/video calls may fail.
    - **Fix:** Deploy a TURN server (coturn recommended) and configure `VITE_TURN_URL`.
-
+6. **Call Decline & Hangup Signaling** — Both peers must have the latest code for proper call state synchronization.
+   - **Mitigation:** Ensure `CALL_DECLINE` and `CALL_HANGUP` signal types are handled in both peers' signaling service.
 3. **No Forward Secrecy** — If someone compromises the encryption key, they could decrypt all past messages in that room.
    - **Mitigation:** Keys are rotated per session; once you leave and rejoin with a new link, the key changes.
 

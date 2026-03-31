@@ -105,11 +105,19 @@ export function useRoom(roomId: string) {
   );
 
   const endCall = useCallback(() => {
+    if (remotePeerIdRef.current && sigRef.current) {
+      sigRef.current.sendSignal({
+        type: SignalingMessageType.CALL_HANGUP,
+        roomId,
+        fromPeerId: peerId,
+        toPeerId: remotePeerIdRef.current,
+      });
+    }
     rtcRef.current?.endCall();
     setLocalStream(null);
     setRemoteStream(null);
     setCallState(CallState.Idle);
-  }, [setLocalStream, setRemoteStream, setCallState]);
+  }, [roomId, peerId, setLocalStream, setRemoteStream, setCallState]);
 
   // ─── Accept/Decline incoming call ─────────────────────────────────────────
 
@@ -117,11 +125,12 @@ export function useRoom(roomId: string) {
     if (!pendingOfferRef.current || !rtcRef.current || !sigRef.current) return;
     const { sdp, fromPeerId: remotePeerId } = pendingOfferRef.current;
     pendingOfferRef.current = null;
+    const hasVideo = /\nm=video/.test(sdp.sdp ?? '');
 
     try {
-      // Get camera/microphone for the receiver (same as caller)
+      // Get camera/microphone for the receiver
       try {
-        const stream = await rtcRef.current.startCall(true); // true for video
+        const stream = await rtcRef.current.startCall(hasVideo);
         setLocalStream(stream);
       } catch (mediaErr) {
         console.error('Failed to get media:', mediaErr);
@@ -150,9 +159,17 @@ export function useRoom(roomId: string) {
   }, [roomId, peerId, setLocalStream, setCallState]);
 
   const declineCall = useCallback(() => {
+    if (pendingOfferRef.current && sigRef.current && remotePeerIdRef.current) {
+      sigRef.current.sendSignal({
+        type: SignalingMessageType.CALL_DECLINE,
+        roomId,
+        fromPeerId: peerId,
+        toPeerId: remotePeerIdRef.current,
+      });
+    }
     pendingOfferRef.current = null;
     setCallState(CallState.Idle);
-  }, [setCallState]);
+  }, [roomId, peerId, setCallState]);
 
   // ─── Signaling handlers ────────────────────────────────────────────────────
 
@@ -276,6 +293,22 @@ export function useRoom(roomId: string) {
         if (!msg.payload) return;
         const candidate = JSON.parse(msg.payload) as RTCIceCandidateInit;
         await rtcRef.current!.addIceCandidate(candidate);
+      });
+
+      // ── Remote peer declined our call ──
+      sig.on(SignalingMessageType.CALL_DECLINE, () => {
+        rtcRef.current?.endCall();
+        setLocalStream(null);
+        setRemoteStream(null);
+        setCallState(CallState.Idle);
+      });
+
+      // ── Remote peer hung up ──
+      sig.on(SignalingMessageType.CALL_HANGUP, () => {
+        rtcRef.current?.endCall();
+        setLocalStream(null);
+        setRemoteStream(null);
+        setCallState(CallState.Idle);
       });
 
       // ── Peer left ──
